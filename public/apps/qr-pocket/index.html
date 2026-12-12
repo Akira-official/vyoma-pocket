@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>QR Pocket — Lightning Offline QR Studio & Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --ink: #181411;
+      --ink-soft: #5C524A;
+      --ink-muted: #8A7E74;
+      --border: #E8E0D5;
+      --orange: #FF5B00;
+      --orange-soft: #FFF2EB;
+      --orange-dark: #D64500;
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-family: 'Outfit', sans-serif; font-size: 22px;
+      box-shadow: 0 4px 14px rgba(59,130,246,0.3);
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+    .btn-back { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; }
+    .btn-back:hover { background: rgba(0,0,0,0.05); color: var(--ink); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn {
+      padding: 8px 18px; border-radius: 9999px; font-weight: 700; font-size: 13.5px;
+      cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--ink-soft); transition: all 180ms ease;
+      white-space: nowrap;
+    }
+    .tab-btn.is-active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+    .grid-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: 0 6px 24px -4px rgba(24,20,17,0.06); padding: 28px;
+    }
+    .card-title { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+    .input-control {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 13.5px; font-family: inherit;
+    }
+    .input-control:focus { outline: none; border-color: var(--orange); }
+
+    .qr-preview-box {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px; background: #FAF7F2; border-radius: var(--radius); border: 2px dashed var(--border); margin-bottom: 20px;
+    }
+    #qrcode { background: #fff; padding: 18px; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.06); }
+    #qrcode img { display: block; margin: 0 auto; }
+
+    .btn {
+      padding: 10px 20px; border-radius: 9999px; font-weight: 700; font-size: 13.5px;
+      cursor: pointer; border: none; transition: all 180ms ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-dark); }
+    .btn-secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--orange-soft); }
+
+    @media (max-width: 768px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a href="/store" class="btn-back">← Back to Store</a>
+        <div class="brand">
+          <div class="brand-icon">QR</div>
+          <div>
+            <div class="brand-title">QR Pocket</div>
+            <div class="brand-sub">Offline High-Density QR Studio & Decoder</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span style="font-size:12px; font-weight:700; background:#ECFDF5; color:#059669; padding:5px 14px; border-radius:9999px;">🔒 100% Offline & Private</span>
+      </div>
+    </div>
+
+    <!-- Type Tabs -->
+    <div class="tabs">
+      <button class="tab-btn is-active" onclick="switchType('url')">🔗 Web URL</button>
+      <button class="tab-btn" onclick="switchType('wifi')">📶 Wi-Fi Network</button>
+      <button class="tab-btn" onclick="switchType('upi')">💳 UPI Payment</button>
+      <button class="tab-btn" onclick="switchType('vcard')">👤 Contact vCard</button>
+      <button class="tab-btn" onclick="switchType('email')">✉️ Email</button>
+      <button class="tab-btn" onclick="switchType('crypto')">🪙 Crypto Address</button>
+      <button class="tab-btn" onclick="switchType('text')">📝 Plain Text</button>
+    </div>
+
+    <div class="grid-layout">
+      <!-- Config Area -->
+      <div class="card">
+        <div class="card-title" id="formTitle">Web URL Details</div>
+
+        <div id="urlFields">
+          <div class="field-group">
+            <label class="field-label">Website URL</label>
+            <input class="input-control" id="urlInput" value="https://vyomagroup.online" placeholder="https://example.com" oninput="generateQR()">
+          </div>
+        </div>
+
+        <div id="wifiFields" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">Network Name (SSID)</label>
+            <input class="input-control" id="wifiSsid" placeholder="Home_WiFi_5G" oninput="generateQR()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Security Protocol</label>
+            <select class="input-control" id="wifiAuth" onchange="generateQR()">
+              <option value="WPA">WPA / WPA2 / WPA3 (Standard)</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Open Network</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Wi-Fi Password</label>
+            <input class="input-control" type="password" id="wifiPass" placeholder="Enter password" oninput="generateQR()">
+          </div>
+        </div>
+
+        <div id="upiFields" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">UPI ID / VPA</label>
+            <input class="input-control" id="upiId" placeholder="merchant@upi" value="vyomapay@okaxis" oninput="generateQR()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Payee / Merchant Name</label>
+            <input class="input-control" id="upiName" placeholder="Vyoma Group" value="Vyoma Group" oninput="generateQR()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Amount (INR ₹)</label>
+            <input type="number" class="input-control" id="upiAmount" placeholder="e.g. 500" oninput="generateQR()">
+          </div>
+        </div>
+
+        <div id="vcardFields" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">Full Name</label>
+            <input class="input-control" id="vcardName" placeholder="Arjun Sharma" oninput="generateQR()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Phone Number</label>
+            <input class="input-control" id="vcardPhone" placeholder="+91 98765 43210" oninput="generateQR()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Email Address</label>
+            <input class="input-control" id="vcardEmail" placeholder="arjun@vyomagroup.online" oninput="generateQR()">
+          </div>
+        </div>
+
+        <div id="emailFields" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">Recipient Email</label>
+            <input class="input-control" id="emailTo" placeholder="contact@vyomagroup.online" oninput="generateQR()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Subject</label>
+            <input class="input-control" id="emailSubject" placeholder="Hello from Vyoma" oninput="generateQR()">
+          </div>
+        </div>
+
+        <div id="cryptoFields" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">Network / Token</label>
+            <select class="input-control" id="cryptoType" onchange="generateQR()">
+              <option value="bitcoin">Bitcoin (BTC)</option>
+              <option value="ethereum">Ethereum (ETH)</option>
+              <option value="solana">Solana (SOL)</option>
+              <option value="tether">USDT (TRC20)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Wallet Address</label>
+            <input class="input-control" id="cryptoAddress" placeholder="Enter wallet address" oninput="generateQR()">
+          </div>
+        </div>
+
+        <div id="textFields" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">Plain Text Message</label>
+            <textarea class="input-control" id="plainTextInput" rows="4" placeholder="Enter custom message..." oninput="generateQR()"></textarea>
+          </div>
+        </div>
+
+        <!-- Color Styling -->
+        <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:16px;">
+          <div class="card-title" style="font-size:15px;">QR Color Styling</div>
+          <div style="display:flex; gap:12px;">
+            <div style="flex:1;">
+              <label class="field-label">Foreground</label>
+              <input type="color" id="qrDark" value="#181411" style="width:100%; height:38px; border:none; border-radius:6px; cursor:pointer;" onchange="generateQR()">
+            </div>
+            <div style="flex:1;">
+              <label class="field-label">Background</label>
+              <input type="color" id="qrLight" value="#ffffff" style="width:100%; height:38px; border:none; border-radius:6px; cursor:pointer;" onchange="generateQR()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Canvas -->
+      <div class="card" style="text-align:center;">
+        <div class="card-title">Live Preview</div>
+        <div class="qr-preview-box">
+          <div id="qrcode"></div>
+          <span style="font-size:12px; color:var(--ink-muted); margin-top:14px;" id="qrLengthIndicator">Payload: 26 characters</span>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button class="btn btn-primary" onclick="downloadQR()">📥 Download PNG</button>
+          <button class="btn btn-secondary" onclick="copyQRImage()">📋 Copy Image</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var currentType = 'url';
+
+    function switchType(type) {
+      currentType = type;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.innerText.toLowerCase().includes(type));
+      });
+
+      ['url', 'wifi', 'upi', 'vcard', 'email', 'crypto', 'text'].forEach(t => {
+        var el = document.getElementById(t + 'Fields');
+        if (el) el.style.display = (t === type) ? 'block' : 'none';
+      });
+
+      var titleMap = {
+        url: 'Web URL Details',
+        wifi: 'Wi-Fi Network Configuration',
+        upi: 'UPI Payment Details',
+        vcard: 'Contact Card (vCard)',
+        email: 'Email Message Dispatch',
+        crypto: 'Cryptocurrency Wallet',
+        text: 'Text Message Content'
+      };
+      document.getElementById('formTitle').textContent = titleMap[type] || 'Details';
+      generateQR();
+    }
+
+    function getPayload() {
+      if (currentType === 'url') {
+        return document.getElementById('urlInput').value.trim() || 'https://vyomagroup.online';
+      } else if (currentType === 'wifi') {
+        var ssid = document.getElementById('wifiSsid').value.trim() || 'Vyoma_Network';
+        var auth = document.getElementById('wifiAuth').value;
+        var pass = document.getElementById('wifiPass').value;
+        return `WIFI:S:${ssid};T:${auth};P:${pass};;`;
+      } else if (currentType === 'upi') {
+        var vpa = document.getElementById('upiId').value.trim() || 'vyoma@upi';
+        var pn = encodeURIComponent(document.getElementById('upiName').value.trim() || 'Vyoma');
+        var am = document.getElementById('upiAmount').value.trim();
+        var uri = `upi://pay?pa=${vpa}&pn=${pn}`;
+        if (am) uri += `&am=${am}&cu=INR`;
+        return uri;
+      } else if (currentType === 'vcard') {
+        var fn = document.getElementById('vcardName').value.trim() || 'Vyoma User';
+        var tel = document.getElementById('vcardPhone').value.trim();
+        var email = document.getElementById('vcardEmail').value.trim();
+        return `BEGIN:VCARD\nVERSION:3.0\nFN:${fn}\nTEL:${tel}\nEMAIL:${email}\nEND:VCARD`;
+      } else if (currentType === 'email') {
+        var to = document.getElementById('emailTo').value.trim();
+        var sub = encodeURIComponent(document.getElementById('emailSubject').value.trim());
+        return `mailto:${to}?subject=${sub}`;
+      } else if (currentType === 'crypto') {
+        var net = document.getElementById('cryptoType').value;
+        var addr = document.getElementById('cryptoAddress').value.trim() || '0x0000000000000000000000000000000000000000';
+        return `${net}:${addr}`;
+      } else {
+        return document.getElementById('plainTextInput').value.trim() || 'Vyoma Pocket';
+      }
+    }
+
+    function generateQR() {
+      var payload = getPayload();
+      var qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = "";
+
+      var darkColor = document.getElementById('qrDark').value || '#181411';
+      var lightColor = document.getElementById('qrLight').value || '#ffffff';
+
+      try {
+        new QRCode(qrContainer, {
+          text: payload,
+          width: 220,
+          height: 220,
+          colorDark: darkColor,
+          colorLight: lightColor,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        document.getElementById('qrLengthIndicator').innerHTML = `Payload: <strong>${payload.length} chars</strong> &middot; Error Correction: <strong>High (30%)</strong>`;
+      } catch(e) {}
+    }
+
+    function downloadQR() {
+      var img = document.querySelector('#qrcode img');
+      if (img && img.src) {
+        var a = document.createElement('a');
+        a.href = img.src;
+        a.download = `qrpocket-${Date.now()}.png`;
+        a.click();
+      }
+    }
+
+    function copyQRImage() {
+      var canvas = document.querySelector('#qrcode canvas');
+      if (canvas && canvas.toBlob) {
+        canvas.toBlob(function(blob) {
+          try {
+            navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            alert("✅ QR Code copied to clipboard!");
+          } catch(e) {
+            alert("Clipboard copy not supported in this browser mode. Please use Download PNG.");
+          }
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      generateQR();
+    });
+  </script>
+</body>
+</html>

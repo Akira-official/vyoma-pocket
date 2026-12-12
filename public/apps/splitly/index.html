@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Splitly — Smart Expense Splitter & Debt Simplifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --ink: #181411;
+      --ink-soft: #5C524A;
+      --ink-muted: #8A7E74;
+      --border: #E8E0D5;
+      --orange: #FF5B00;
+      --orange-soft: #FFF2EB;
+      --orange-dark: #D64500;
+      --green: #10B981;
+      --green-soft: #ECFDF5;
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-family: 'Outfit', sans-serif; font-size: 22px;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+    .btn-back { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; }
+    .btn-back:hover { background: rgba(0,0,0,0.05); color: var(--ink); }
+
+    .btn {
+      padding: 9px 18px; border-radius: 9999px; font-weight: 700; font-size: 13.5px;
+      cursor: pointer; border: none; transition: all 180ms ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 3px 10px rgba(255,91,0,0.25); }
+    .btn-primary:hover { background: var(--orange-dark); transform: translateY(-1px); }
+    .btn-secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--orange-soft); border-color: var(--orange); }
+
+    .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: 0 4px 20px -4px rgba(24,20,17,0.06); padding: 24px; margin-bottom: 20px;
+    }
+    .card-title {
+      font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 800;
+      margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      background: var(--orange-soft); color: var(--orange-dark); padding: 6px 12px;
+      border-radius: 9999px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip-del { background: none; border: none; cursor: pointer; color: var(--orange-dark); font-size: 16px; line-height: 1; }
+
+    .form-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input-control {
+      flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 13.5px; font-family: inherit;
+    }
+    .input-control:focus { outline: none; border-color: var(--orange); }
+
+    .expense-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
+      background: #FAF7F2; border-radius: var(--radius-sm); margin-bottom: 8px; font-size: 13.5px;
+    }
+    .expense-desc { font-weight: 700; color: var(--ink); }
+    .expense-paid { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .expense-amount { font-weight: 800; font-family: 'Outfit', sans-serif; font-size: 16px; color: var(--orange-dark); }
+
+    .settlement-card {
+      background: var(--green-soft); border: 1px solid rgba(16,185,129,0.3); border-radius: var(--radius-sm);
+      padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .settlement-text { font-size: 14px; font-weight: 600; color: #065F46; }
+    .settlement-amount { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 900; color: #047857; }
+
+    @media (max-width: 768px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a href="/store" class="btn-back">← Back to Store</a>
+        <div class="brand">
+          <div class="brand-icon">S</div>
+          <div>
+            <div class="brand-title">Splitly</div>
+            <div class="brand-sub">Smart Expense Splitter & Debt Simplifier</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-secondary" onclick="loadSampleTrip()">Demo Sample</button>
+        <button type="button" class="btn btn-secondary" onclick="shareSettlements()">📤 Share Summary</button>
+        <button type="button" class="btn btn-secondary" onclick="resetAll()">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <!-- Left: Members & Expenses -->
+      <div>
+        <!-- Members Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>Group Members</span>
+            <span style="font-size:12px; color:var(--ink-muted); font-weight:500;" id="memberCount">0 people</span>
+          </div>
+          <div class="chips-wrap" id="membersChips"></div>
+          <div class="form-row">
+            <input class="input-control" id="newMemberInput" placeholder="Add person (e.g. Rahul, Maya)..." onkeydown="if(event.key==='Enter')addMember()">
+            <button class="btn btn-secondary" onclick="addMember()">+ Add Person</button>
+          </div>
+        </div>
+
+        <!-- Add Expense Card -->
+        <div class="card">
+          <div class="card-title">Add New Expense</div>
+          <div class="form-row">
+            <input class="input-control" id="expenseDesc" placeholder="Expense description (e.g. Dinner, Fuel, Airbnb)">
+          </div>
+          <div class="form-row">
+            <select class="input-control" id="currencySelect" style="max-width:80px; font-weight:700;" onchange="calculateSettlements()">
+              <option value="₹">₹</option>
+              <option value="$">$</option>
+              <option value="€">€</option>
+              <option value="£">£</option>
+            </select>
+            <input type="number" class="input-control" id="expenseAmount" placeholder="Amount" min="1">
+            <select class="input-control" id="expensePayer" style="flex:1;">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addExpense()">+ Record Expense</button>
+        </div>
+
+        <!-- Expense Log -->
+        <div class="card">
+          <div class="card-title">
+            <span>Expense Log</span>
+            <span style="font-size:14px; font-weight:800; color:var(--orange-dark);" id="totalSpendDisplay">Total: ₹0</span>
+          </div>
+          <div id="expenseList"></div>
+        </div>
+      </div>
+
+      <!-- Right: Net Balances & Debt Simplification -->
+      <div>
+        <div class="card">
+          <div class="card-title">Net Individual Balances</div>
+          <div id="balancesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="card" style="border-color:rgba(16,185,129,0.4);">
+          <div class="card-title" style="color:#065F46;">
+            <span>⚡ Simplified Settlements</span>
+            <span style="font-size:11px; background:#D1FAE5; color:#047857; padding:2px 8px; border-radius:9999px;">Minimum Transactions</span>
+          </div>
+          <p style="font-size:13px; color:var(--ink-soft); margin-bottom:14px;">Our algorithm cancels circular debts so your group settles in the fewest payments possible.</p>
+          <div id="settlementsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var members = [];
+    var expenses = [];
+
+    function init() {
+      loadSavedGroup();
+      if (members.length === 0) {
+        members = ["Alex", "Jordan", "Taylor"];
+      }
+      renderMembers();
+      renderExpenses();
+      calculateSettlements();
+    }
+
+    function saveGroup() {
+      localStorage.setItem('splitly_members_v2', JSON.stringify(members));
+      localStorage.setItem('splitly_expenses_v2', JSON.stringify(expenses));
+    }
+
+    function loadSavedGroup() {
+      try {
+        var m = localStorage.getItem('splitly_members_v2');
+        var e = localStorage.getItem('splitly_expenses_v2');
+        if (m) members = JSON.parse(m);
+        if (e) expenses = JSON.parse(e);
+      } catch(e) {}
+    }
+
+    function renderMembers() {
+      var chipsEl = document.getElementById("membersChips");
+      var payerSelect = document.getElementById("expensePayer");
+      document.getElementById("memberCount").textContent = members.length + " people";
+
+      chipsEl.innerHTML = members.map(function(m, i) {
+        return `<span class="chip">${escapeHtml(m)} <button class="chip-del" onclick="removeMember(${i})">&times;</button></span>`;
+      }).join("");
+
+      payerSelect.innerHTML = members.map(function(m) {
+        return `<option value="${escapeHtml(m)}">Paid by ${escapeHtml(m)}</option>`;
+      }).join("");
+    }
+
+    function addMember() {
+      var input = document.getElementById("newMemberInput");
+      var name = input.value.trim();
+      if (name && members.indexOf(name) === -1) {
+        members.push(name);
+        input.value = "";
+        saveGroup();
+        renderMembers();
+        calculateSettlements();
+      }
+    }
+
+    function removeMember(idx) {
+      if (members.length <= 2) {
+        alert("Group must have at least 2 members.");
+        return;
+      }
+      var removed = members.splice(idx, 1)[0];
+      expenses = expenses.filter(e => e.paidBy !== removed);
+      saveGroup();
+      renderMembers();
+      renderExpenses();
+      calculateSettlements();
+    }
+
+    function addExpense() {
+      var desc = document.getElementById("expenseDesc").value.trim();
+      var amount = parseFloat(document.getElementById("expenseAmount").value);
+      var payer = document.getElementById("expensePayer").value;
+
+      if (!desc || isNaN(amount) || amount <= 0) {
+        alert("Please enter a valid expense description and amount.");
+        return;
+      }
+
+      expenses.unshift({
+        id: Date.now(),
+        desc: desc,
+        amount: amount,
+        paidBy: payer
+      });
+
+      document.getElementById("expenseDesc").value = "";
+      document.getElementById("expenseAmount").value = "";
+
+      saveGroup();
+      renderExpenses();
+      calculateSettlements();
+    }
+
+    function removeExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      saveGroup();
+      renderExpenses();
+      calculateSettlements();
+    }
+
+    function renderExpenses() {
+      var list = document.getElementById("expenseList");
+      var curr = document.getElementById("currencySelect").value;
+      var total = expenses.reduce((s, e) => s + e.amount, 0);
+      document.getElementById("totalSpendDisplay").textContent = "Total: " + curr + total.toLocaleString();
+
+      if (expenses.length === 0) {
+        list.innerHTML = '<p style="color:var(--ink-muted); font-size:13.5px; text-align:center; padding:16px;">No expenses recorded yet. Add an expense above.</p>';
+        return;
+      }
+
+      list.innerHTML = expenses.map(function(e) {
+        return `
+          <div class="expense-item">
+            <div>
+              <div class="expense-desc">${escapeHtml(e.desc)}</div>
+              <div class="expense-paid">Paid by <strong>${escapeHtml(e.paidBy)}</strong> &middot; Split equally (${members.length} people)</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="expense-amount">${curr}${e.amount.toLocaleString()}</span>
+              <button style="background:none; border:none; color:#EF4444; font-size:16px; cursor:pointer;" onclick="removeExpense(${e.id})">&times;</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function calculateSettlements() {
+      if (members.length === 0) return;
+      var curr = document.getElementById("currencySelect").value;
+      var totalSpend = expenses.reduce((s, e) => s + e.amount, 0);
+      var fairShare = members.length > 0 ? (totalSpend / members.length) : 0;
+
+      var balances = {};
+      members.forEach(m => { balances[m] = -fairShare; });
+      expenses.forEach(e => {
+        balances[e.paidBy] = (balances[e.paidBy] || 0) + e.amount;
+      });
+
+      var balList = document.getElementById("balancesList");
+      balList.innerHTML = Object.keys(balances).map(function(m) {
+        var bal = balances[m];
+        var isPositive = bal >= 0;
+        var color = isPositive ? "#059669" : "#DC2626";
+        var label = isPositive ? "Gets back" : "Owes";
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#FAF7F2; border-radius:8px; font-size:13.5px;">
+            <span style="font-weight:700;">${escapeHtml(m)}</span>
+            <span style="font-weight:800; color:${color}; font-family:'Outfit',sans-serif;">${label} ${curr}${Math.abs(bal).toFixed(2)}</span>
+          </div>
+        `;
+      }).join("");
+
+      var debtors = [];
+      var creditors = [];
+
+      Object.keys(balances).forEach(m => {
+        var rounded = Math.round(balances[m] * 100) / 100;
+        if (rounded < -0.01) debtors.push({ name: m, amount: -rounded });
+        else if (rounded > 0.01) creditors.push({ name: m, amount: rounded });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      var settlements = [];
+      var dIdx = 0, cIdx = 0;
+
+      while (dIdx < debtors.length && cIdx < creditors.length) {
+        var debtor = debtors[dIdx];
+        var creditor = creditors[cIdx];
+        var settledAmount = Math.min(debtor.amount, creditor.amount);
+
+        settlements.push({
+          from: debtor.name,
+          to: creditor.name,
+          amount: settledAmount
+        });
+
+        debtor.amount -= settledAmount;
+        creditor.amount -= settledAmount;
+
+        if (debtor.amount < 0.01) dIdx++;
+        if (creditor.amount < 0.01) cIdx++;
+      }
+
+      var setList = document.getElementById("settlementsList");
+      if (settlements.length === 0) {
+        setList.innerHTML = '<p style="color:#059669; font-weight:700; text-align:center; padding:16px;">🎉 All balances settled! No pending payments.</p>';
+      } else {
+        setList.innerHTML = settlements.map(function(s) {
+          return `
+            <div class="settlement-card">
+              <div class="settlement-text">
+                <strong>${escapeHtml(s.from)}</strong> pays <strong>${escapeHtml(s.to)}</strong>
+              </div>
+              <div class="settlement-amount">${curr}${s.amount.toFixed(2)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function loadSampleTrip() {
+      members = ["Arjun", "Priya", "Vikram", "Sneha"];
+      expenses = [
+        { id: 1, desc: "Goa Villa Rental (2 Nights)", amount: 16000, paidBy: "Arjun" },
+        { id: 2, desc: "Beach Shack Dinner & Seafood", amount: 5400, paidBy: "Priya" },
+        { id: 3, desc: "Self-Drive Car Rental & Petrol", amount: 4800, paidBy: "Vikram" },
+        { id: 4, desc: "Supermarket Snacks & Beverages", amount: 1800, paidBy: "Sneha" }
+      ];
+      saveGroup();
+      renderMembers();
+      renderExpenses();
+      calculateSettlements();
+    }
+
+    function shareSettlements() {
+      var curr = document.getElementById("currencySelect").value;
+      var total = expenses.reduce((s, e) => s + e.amount, 0);
+      var text = "🧾 *Splitly Group Expense Summary*\nTotal Spend: " + curr + total.toLocaleString() + "\nMembers: " + members.join(", ") + "\n\n*Settlements:*\n";
+      document.querySelectorAll(".settlement-card").forEach(c => {
+        text += "• " + c.querySelector(".settlement-text").innerText + ": " + c.querySelector(".settlement-amount").innerText + "\n";
+      });
+      text += "\n_Calculated with Vyoma Splitly Micro App_";
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("📋 Summary copied to clipboard! Ready to paste into WhatsApp / Slack.");
+        });
+      } else {
+        alert(text);
+      }
+    }
+
+    function resetAll() {
+      if (confirm("Clear all members and expenses to start a new group?")) {
+        members = ["Person 1", "Person 2"];
+        expenses = [];
+        saveGroup();
+        renderMembers();
+        renderExpenses();
+        calculateSettlements();
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      return text.replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

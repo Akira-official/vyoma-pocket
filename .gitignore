@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment configuration
+.env
+.env*.local
+
+# Logs
+*.log
+
+# Uploads directory (keep folder via .gitkeep, ignore contents)
+uploads/*
+!uploads/.gitkeep
+y/
+.data/

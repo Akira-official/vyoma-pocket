@@ -1,0 +1,80 @@
+{
+  "apps": [
+    {
+      "id": "app_invoicely",
+      "slug": "invoicely",
+      "name": "Invoicely — Professional GST & Tax Invoice Generator",
+      "shortDescription": "Create, customize, and export professional GST/Tax invoices in seconds with zero ads.",
+      "description": "Invoicely is a purpose-built micro invoice generator crafted for freelancers, small business owners, and consultants. It eliminates bloated accounting suites in favor of a sleek, rapid 30-second workflow. Includes itemized taxes (GST/VAT), custom branding logo upload, currency support, discounts, UPI QR code integration, and instant PDF/Print exports.",
+      "category": "Productivity",
+      "tags": [
+        "Invoice",
+        "GST",
+        "Billing",
+        "Tax",
+        "Accounting",
+        "Receipt",
+        "Freelance"
+      ],
+      "developer": "Vyoma Group",
+      "version": "2.0.0",
+      "versionCode": 20,
+      "changelog": "• Complete v2.0 UI/UX overhaul with 120Hz ProMotion physics\n• Multi-invoice manager with persistent localStorage database\n• Custom business branding & logo upload with instant live preview\n• Instant UPI payment QR code generator with zero telemetry\n• Multi-currency support (₹ INR, $ USD, € EUR, £ GBP, A$ AUD, C$ CAD, AED, SGD)\n• Pixel-perfect A4 print and PDF stylesheet\n• Auto-save draft on every keystroke",
+      "rating": 0,
+      "reviewCount": 0,
+      "downloadCount": 6,
+      "downloads": "6",
+      "status": "available",
+      "featured": true,
+      "trendingScore": 113,
+      "contentRating": "Everyone (3+)",
+      "containsAds": false,
+      "legal": {
+        "privacyPolicyUrl": "https://vyomagroup.online/privacy",
+        "termsOfServiceUrl": "https://vyomagroup.online/terms",
+        "supportEmail": "support@vyomagroup.online",
+        "supportUrl": "https://vyomagroup.online/support",
+        "githubUrl": "https://github.com/vyomagroup/invoicely"
+      },
+      "graphics": {
+        "icon": "/assets/icons/invoicely-256.png",
+        "featureGraphic": "/assets/images/invoicely-feature.jpg",
+        "screenshots": [
+          "/assets/images/invoicely-1.jpg",
+          "/assets/images/invoicely-2.jpg"
+        ]
+      },
+      "icon": "/assets/icons/invoicely-256.png",
+      "featureGraphic": "/assets/images/invoicely-feature.jpg",
+      "screenshots": [
+        "/assets/images/invoicely-1.jpg",
+        "/assets/images/invoicely-2.jpg"
+      ],
+      "platforms": {
+        "web": "available",
+        "android": "coming-soon",
+        "windows": "coming-soon",
+        "macos": "coming-soon",
+        "linux": "coming-soon"
+      },
+      "binaries": {
+        "webUrl": "/apps/invoicely/",
+        "apkUrl": "",
+        "exeUrl": "",
+        "macosUrl": "",
+        "linuxUrl": ""
+      },
+      "createdAt": "2026-08-16T07:30:23.588Z",
+      "updatedAt": "2026-10-12T11:18:42.177Z",
+      "kind": "app",
+      "size": "120 KB"
+    }
+  ],
+  "reviews": [],
+  "issueReports": [],
+  "blogs": [],
+  "analytics": {
+    "totalVisitors": 1,
+    "pageViews": 1
+  }
+}

@@ -1,0 +1,29 @@
+# Node modules — installed fresh inside the image
+node_modules/
+
+# Environment secrets — never bake into image
+.env
+.env.local
+.env*.local
+
+# Uploaded user files — mount a volume or use Cloud Storage in production
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Dev/test scripts and tooling
+scripts/test-suite.js
+scripts/verify-admin-crud.js
+scripts/verify-all-links.js
+scripts/seedSupabase.js
+
+# Git history
+.git/
+.gitignore
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+.data/

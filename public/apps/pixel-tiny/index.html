@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>PixelTiny — Client-Side Image Compressor & Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --ink: #181411;
+      --ink-soft: #5C524A;
+      --ink-muted: #8A7E74;
+      --border: #E8E0D5;
+      --orange: #FF5B00;
+      --orange-soft: #FFF2EB;
+      --green: #10B981;
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #10B981, #047857);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-family: 'Outfit', sans-serif; font-size: 22px;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+    .btn-back { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; }
+    .btn-back:hover { background: rgba(0,0,0,0.05); color: var(--ink); }
+
+    .dropzone {
+      background: #fff; border: 2px dashed var(--border); border-radius: var(--radius);
+      padding: 44px 20px; text-align: center; cursor: pointer; transition: all 180ms ease; margin-bottom: 24px;
+    }
+    .dropzone:hover, .dropzone.is-dragover { border-color: var(--orange); background: var(--orange-soft); }
+
+    .controls-card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 20px -4px rgba(0,0,0,0.05); display: none;
+    }
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: center; }
+
+    .btn {
+      padding: 10px 20px; border-radius: 9999px; font-weight: 700; font-size: 14px;
+      cursor: pointer; border: none; transition: all 180ms ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: #EA580C; }
+
+    .batch-list { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+    .batch-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      display: grid; grid-template-columns: 80px 1fr auto; gap: 16px; align-items: center;
+    }
+    .batch-thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; background: #eee; }
+    .batch-info h4 { font-size: 15px; margin-bottom: 4px; }
+    .batch-meta { font-size: 13px; color: var(--ink-soft); display: flex; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a href="/store" class="btn-back">← Back to Store</a>
+        <div class="brand">
+          <div class="brand-icon">🖼️</div>
+          <div>
+            <div class="brand-title">PixelTiny</div>
+            <div class="brand-sub">Client-Side High-Speed Image Compressor</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span style="font-size:12px; font-weight:700; background:#ECFDF5; color:#059669; padding:5px 14px; border-radius:9999px;">⚡ 100% In-Browser GPU Compression</span>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Zone -->
+    <div class="dropzone" id="dropArea" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" onchange="handleFiles(this.files)">
+      <div style="font-size:40px; margin-bottom:10px;">📸</div>
+      <h3 style="font-family:'Outfit',sans-serif; font-size:19px; margin-bottom:6px;">Drop Images Here or Click to Browse</h3>
+      <p style="font-size:13.5px; color:var(--ink-soft);">Supports Batch Processing of PNG, JPEG, WEBP &bull; Zero Server Uploads</p>
+    </div>
+
+    <!-- Global Controls -->
+    <div class="controls-card" id="controlsPanel">
+      <div class="controls-grid">
+        <div>
+          <label style="font-size:12px; font-weight:700; color:var(--ink-soft); display:block; margin-bottom:6px;">Target Format</label>
+          <select id="formatSelect" style="width:100%; padding:9px 12px; border-radius:6px; border:1px solid var(--border);" onchange="reprocessAll()">
+            <option value="image/webp" selected>WEBP (Max Compression)</option>
+            <option value="image/jpeg">JPEG (Standard Photo)</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:12px; font-weight:700; color:var(--ink-soft); display:block; margin-bottom:6px;">Quality: <strong id="qualVal">80%</strong></label>
+          <input type="range" id="qualSlider" min="10" max="100" value="80" style="width:100%; accent-color:var(--orange);" oninput="document.getElementById('qualVal').textContent=this.value+'%'; reprocessAll();">
+        </div>
+
+        <div>
+          <label style="font-size:12px; font-weight:700; color:var(--ink-soft); display:block; margin-bottom:6px;">Max Width Resize (px)</label>
+          <input type="number" id="maxWidth" value="1920" style="width:100%; padding:9px 12px; border-radius:6px; border:1px solid var(--border);" onchange="reprocessAll()">
+        </div>
+      </div>
+
+      <!-- Batch Output Items -->
+      <div class="batch-list" id="batchList"></div>
+    </div>
+  </div>
+
+  <script>
+    var fileQueue = [];
+
+    var dropArea = document.getElementById('dropArea');
+    dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.classList.add('is-dragover'); });
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('is-dragover'));
+    dropArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropArea.classList.remove('is-dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    function handleFiles(files) {
+      if (!files || !files.length) return;
+      document.getElementById('controlsPanel').style.display = 'block';
+
+      Array.from(files).forEach(file => {
+        if (file.type.startsWith('image/')) {
+          fileQueue.push({ file: file, blob: null });
+        }
+      });
+      reprocessAll();
+    }
+
+    function reprocessAll() {
+      var list = document.getElementById('batchList');
+      list.innerHTML = "";
+
+      var format = document.getElementById('formatSelect').value;
+      var quality = parseInt(document.getElementById('qualSlider').value, 10) / 100;
+      var maxW = parseInt(document.getElementById('maxWidth').value, 10) || 1920;
+
+      fileQueue.forEach((item, idx) => {
+        var file = item.file;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = new Image();
+          img.src = e.target.result;
+          img.onload = function() {
+            var canvas = document.createElement('canvas');
+            var ctx = canvas.getContext('2d');
+            var w = img.naturalWidth;
+            var h = img.naturalHeight;
+
+            if (w > maxW) {
+              h = Math.round(h * (maxW / w));
+              w = maxW;
+            }
+
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+
+            canvas.toBlob(function(blob) {
+              item.blob = blob;
+              var compUrl = URL.createObjectURL(blob);
+              var origKb = (file.size / 1024).toFixed(1);
+              var compKb = (blob.size / 1024).toFixed(1);
+              var savedPct = Math.max(0, Math.round(((file.size - blob.size) / file.size) * 100));
+
+              var row = document.createElement('div');
+              row.className = 'batch-item';
+              row.innerHTML = `
+                <img class="batch-thumb" src="${compUrl}" alt="Preview">
+                <div class="batch-info">
+                  <h4>${escapeHtml(file.name)}</h4>
+                  <div class="batch-meta">
+                    <span>Original: <strong>${origKb} KB</strong></span>
+                    <span style="color:#059669;">Compressed: <strong>${compKb} KB</strong></span>
+                    <span style="font-weight:700; color:var(--orange-dark);">${savedPct > 0 ? 'Saved ' + savedPct + '% 🎉' : 'Optimized'}</span>
+                  </div>
+                </div>
+                <div>
+                  <button type="button" class="btn btn-primary" onclick="downloadItem(${idx})">📥 Download</button>
+                </div>
+              `;
+              list.appendChild(row);
+            }, format, quality);
+          };
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function downloadItem(idx) {
+      var item = fileQueue[idx];
+      if (!item || !item.blob) return;
+      var ext = document.getElementById('formatSelect').value.split('/')[1];
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(item.blob);
+      a.download = `pixeltiny-${item.file.name.replace(/\.[^/.]+$/, "")}.${ext}`;
+      a.click();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      return text.replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
+  </script>
+</body>
+</html>

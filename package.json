@@ -1,0 +1,33 @@
+{
+  "name": "vyoma-pocket",
+  "version": "1.0.0",
+  "description": "Vyoma Pocket — Small Apps. Big Impact. Play Store Edition with Node.js & WebSockets",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node scripts/dev.js",
+    "test": "node scripts/test-suite.js && node scripts/verify-security-layout.js",
+    "verify": "node scripts/verify-all-links.js",
+    "audit": "node scripts/verify-admin-crud.js"
+  },
+  "keywords": [
+    "vyoma",
+    "pocket",
+    "appstore",
+    "micro-apps",
+    "playstore"
+  ],
+  "author": "Rudranshu Ray Chandra (Vyoma Group)",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.3",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.2",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.0",
+    "helmet": "^8.3.0",
+    "multer": "^2.4.0",
+    "ws": "^8.18.0"
+  }
+}

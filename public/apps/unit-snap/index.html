@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>UnitSnap — Instant Universal Dimension & Engineering Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --ink: #181411;
+      --ink-soft: #5C524A;
+      --ink-muted: #8A7E74;
+      --border: #E8E0D5;
+      --orange: #FF5B00;
+      --orange-soft: #FFF2EB;
+      --orange-dark: #D64500;
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container { max-width: 880px; margin: 0 auto; }
+    
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-family: 'Outfit', sans-serif; font-size: 22px;
+      box-shadow: 0 4px 14px rgba(245,158,11,0.3);
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+    .btn-back { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; }
+    .btn-back:hover { background: rgba(0,0,0,0.05); color: var(--ink); }
+
+    .category-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+    .cat-btn {
+      padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 700;
+      background: #fff; border: 1px solid var(--border); color: var(--ink-soft); cursor: pointer; white-space: nowrap; transition: all 180ms ease;
+    }
+    .cat-btn.is-active { background: var(--orange); color: #fff; border-color: var(--orange); box-shadow: 0 3px 10px rgba(255,91,0,0.25); }
+
+    .converter-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 32px; box-shadow: 0 6px 24px -4px rgba(24,20,17,0.06); margin-bottom: 24px;
+    }
+
+    .conversion-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; }
+    .unit-panel { background: #FAF7F2; border-radius: var(--radius-sm); padding: 20px; border: 1px solid var(--border); }
+    .unit-panel-label { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.05em; }
+    .value-input {
+      width: 100%; border: none; background: transparent; font-family: 'JetBrains Mono', monospace;
+      font-size: 32px; font-weight: 800; color: var(--ink); outline: none; margin-bottom: 12px;
+    }
+    .unit-select {
+      width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border);
+      font-size: 14px; font-weight: 700; background: #fff; color: var(--ink);
+    }
+    .swap-btn {
+      width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; color: var(--orange);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06); transition: transform 200ms;
+    }
+    .swap-btn:hover { transform: rotate(180deg) scale(1.08); background: var(--orange-soft); }
+
+    .quick-table {
+      margin-top: 28px; border-top: 1px solid var(--border); padding-top: 20px;
+    }
+    .quick-table-title { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .multi-results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .multi-card {
+      background: #FAF7F2; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 150ms;
+    }
+    .multi-card:hover { border-color: var(--orange); background: var(--orange-soft); }
+    .multi-unit { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+    .multi-val { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: var(--orange-dark); }
+
+    @media (max-width: 768px) {
+      .conversion-grid { grid-template-columns: 1fr; }
+      .swap-btn { margin: 0 auto; transform: rotate(90deg); }
+      .swap-btn:hover { transform: rotate(270deg) scale(1.08); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a href="/store" class="btn-back">← Back to Store</a>
+        <div class="brand">
+          <div class="brand-icon">⇄</div>
+          <div>
+            <div class="brand-title">UnitSnap</div>
+            <div class="brand-sub">High-Precision Universal Unit Converter</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span style="font-size:12px; font-weight:700; background:#FFF2EB; color:#D64500; padding:5px 14px; border-radius:9999px;">10 Dimensions Supported</span>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="category-scroll">
+      <button class="cat-btn is-active" onclick="switchCategory('length')">📏 Length</button>
+      <button class="cat-btn" onclick="switchCategory('weight')">⚖️ Mass / Weight</button>
+      <button class="cat-btn" onclick="switchCategory('area')">📐 Area</button>
+      <button class="cat-btn" onclick="switchCategory('volume')">🧪 Volume / Liquid</button>
+      <button class="cat-btn" onclick="switchCategory('temperature')">🌡️ Temperature</button>
+      <button class="cat-btn" onclick="switchCategory('speed')">🚀 Speed</button>
+      <button class="cat-btn" onclick="switchCategory('data')">💾 Digital Data</button>
+      <button class="cat-btn" onclick="switchCategory('time')">⏳ Time</button>
+      <button class="cat-btn" onclick="switchCategory('pressure')">🎈 Pressure</button>
+      <button class="cat-btn" onclick="switchCategory('energy')">⚡ Energy & Power</button>
+    </div>
+
+    <!-- Main Converter -->
+    <div class="converter-card">
+      <div class="conversion-grid">
+        <!-- From -->
+        <div class="unit-panel">
+          <div class="unit-panel-label">From Value & Unit</div>
+          <input type="number" class="value-input" id="fromValue" value="1" oninput="convert()">
+          <select class="unit-select" id="fromUnit" onchange="convert()"></select>
+        </div>
+
+        <button type="button" class="swap-btn" onclick="swapUnits()" title="Swap units">⇄</button>
+
+        <!-- To -->
+        <div class="unit-panel">
+          <div class="unit-panel-label">Converted Result</div>
+          <input type="text" class="value-input" id="toValue" readonly style="color:var(--orange-dark);">
+          <select class="unit-select" id="toUnit" onchange="convert()"></select>
+        </div>
+      </div>
+
+      <!-- Live Multi-unit comparison -->
+      <div class="quick-table">
+        <div class="quick-table-title">
+          <span>All Unit Equivalents</span>
+          <span style="font-size:12px; color:var(--ink-muted); font-weight:500;">Click any card to copy</span>
+        </div>
+        <div class="multi-results-grid" id="multiResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var DATA = {
+      length: {
+        base: 'm',
+        units: {
+          'm': { name: 'Meters (m)', factor: 1 },
+          'km': { name: 'Kilometers (km)', factor: 1000 },
+          'cm': { name: 'Centimeters (cm)', factor: 0.01 },
+          'mm': { name: 'Millimeters (mm)', factor: 0.001 },
+          'in': { name: 'Inches (in)', factor: 0.0254 },
+          'ft': { name: 'Feet (ft)', factor: 0.3048 },
+          'yd': { name: 'Yards (yd)', factor: 0.9144 },
+          'mi': { name: 'Miles (mi)', factor: 1609.344 },
+          'nmi': { name: 'Nautical Miles', factor: 1852 }
+        }
+      },
+      weight: {
+        base: 'kg',
+        units: {
+          'kg': { name: 'Kilograms (kg)', factor: 1 },
+          'g': { name: 'Grams (g)', factor: 0.001 },
+          'mg': { name: 'Milligrams (mg)', factor: 0.000001 },
+          'lb': { name: 'Pounds (lbs)', factor: 0.45359237 },
+          'oz': { name: 'Ounces (oz)', factor: 0.028349523125 },
+          'ton': { name: 'Metric Tons (t)', factor: 1000 }
+        }
+      },
+      area: {
+        base: 'sqm',
+        units: {
+          'sqm': { name: 'Square Meters (m²)', factor: 1 },
+          'sqkm': { name: 'Square Kilometers (km²)', factor: 1000000 },
+          'sqft': { name: 'Square Feet (sq ft)', factor: 0.092903 },
+          'sqyd': { name: 'Square Yards', factor: 0.836127 },
+          'acre': { name: 'Acres', factor: 4046.86 },
+          'hectare': { name: 'Hectares (ha)', factor: 10000 }
+        }
+      },
+      volume: {
+        base: 'l',
+        units: {
+          'l': { name: 'Liters (L)', factor: 1 },
+          'ml': { name: 'Milliliters (mL)', factor: 0.001 },
+          'gal': { name: 'US Gallons (gal)', factor: 3.78541 },
+          'qt': { name: 'US Quarts (qt)', factor: 0.946353 },
+          'pt': { name: 'US Pints (pt)', factor: 0.473176 },
+          'cup': { name: 'Cups', factor: 0.24 },
+          'floz': { name: 'Fluid Ounces (fl oz)', factor: 0.0295735 }
+        }
+      },
+      temperature: {
+        isSpecial: true,
+        units: {
+          'C': { name: 'Celsius (°C)' },
+          'F': { name: 'Fahrenheit (°F)' },
+          'K': { name: 'Kelvin (K)' }
+        }
+      },
+      speed: {
+        base: 'mps',
+        units: {
+          'kmh': { name: 'Kilometers/hour (km/h)', factor: 0.277778 },
+          'mph': { name: 'Miles/hour (mph)', factor: 0.44704 },
+          'mps': { name: 'Meters/second (m/s)', factor: 1 },
+          'knot': { name: 'Knots (kn)', factor: 0.514444 }
+        }
+      },
+      data: {
+        base: 'byte',
+        units: {
+          'B': { name: 'Bytes (B)', factor: 1 },
+          'KB': { name: 'Kilobytes (KB)', factor: 1024 },
+          'MB': { name: 'Megabytes (MB)', factor: 1024 * 1024 },
+          'GB': { name: 'Gigabytes (GB)', factor: 1024 * 1024 * 1024 },
+          'TB': { name: 'Terabytes (TB)', factor: 1024 * 1024 * 1024 * 1024 }
+        }
+      },
+      time: {
+        base: 's',
+        units: {
+          'ms': { name: 'Milliseconds (ms)', factor: 0.001 },
+          's': { name: 'Seconds (s)', factor: 1 },
+          'min': { name: 'Minutes (min)', factor: 60 },
+          'hr': { name: 'Hours (hr)', factor: 3600 },
+          'day': { name: 'Days', factor: 86400 },
+          'week': { name: 'Weeks', factor: 604800 }
+        }
+      },
+      pressure: {
+        base: 'pa',
+        units: {
+          'pa': { name: 'Pascals (Pa)', factor: 1 },
+          'kpa': { name: 'Kilopascals (kPa)', factor: 1000 },
+          'bar': { name: 'Bar', factor: 100000 },
+          'psi': { name: 'Pounds/sq in (psi)', factor: 6894.76 },
+          'atm': { name: 'Standard Atmospheres', factor: 101325 }
+        }
+      },
+      energy: {
+        base: 'j',
+        units: {
+          'j': { name: 'Joules (J)', factor: 1 },
+          'kj': { name: 'Kilojoules (kJ)', factor: 1000 },
+          'cal': { name: 'Calories (cal)', factor: 4.184 },
+          'kcal': { name: 'Kilocalories (kcal)', factor: 4184 },
+          'kwh': { name: 'Kilowatt-hours (kWh)', factor: 3600000 },
+          'btu': { name: 'BTU', factor: 1055.06 }
+        }
+      }
+    };
+
+    var currentCat = 'length';
+
+    function switchCategory(cat) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.innerText.toLowerCase().includes(cat));
+      });
+      populateSelects();
+      convert();
+    }
+
+    function populateSelects() {
+      var cat = DATA[currentCat];
+      var fromSel = document.getElementById('fromUnit');
+      var toSel = document.getElementById('toUnit');
+      var keys = Object.keys(cat.units);
+
+      fromSel.innerHTML = keys.map(k => `<option value="${k}">${cat.units[k].name}</option>`).join("");
+      toSel.innerHTML = keys.map(k => `<option value="${k}">${cat.units[k].name}</option>`).join("");
+
+      if (keys.length > 1) {
+        toSel.selectedIndex = 1;
+      }
+    }
+
+    function convert() {
+      var val = parseFloat(document.getElementById('fromValue').value);
+      if (isNaN(val)) {
+        document.getElementById('toValue').value = "";
+        return;
+      }
+
+      var fromKey = document.getElementById('fromUnit').value;
+      var toKey = document.getElementById('toUnit').value;
+      var cat = DATA[currentCat];
+
+      var converted = 0;
+      if (cat.isSpecial && currentCat === 'temperature') {
+        converted = convertTemp(val, fromKey, toKey);
+      } else {
+        var baseVal = val * cat.units[fromKey].factor;
+        converted = baseVal / cat.units[toKey].factor;
+      }
+
+      document.getElementById('toValue').value = formatNumber(converted);
+
+      var multiGrid = document.getElementById('multiResults');
+      multiGrid.innerHTML = Object.keys(cat.units).map(k => {
+        var res = (cat.isSpecial && currentCat === 'temperature')
+          ? convertTemp(val, fromKey, k)
+          : (val * cat.units[fromKey].factor) / cat.units[k].factor;
+        var formatted = formatNumber(res);
+        return `
+          <div class="multi-card" onclick="copyValue('${formatted}')" title="Click to copy">
+            <span class="multi-unit">${cat.units[k].name}</span>
+            <span class="multi-val">${formatted}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function convertTemp(val, from, to) {
+      if (from === to) return val;
+      var c = val;
+      if (from === 'F') c = (val - 32) * (5 / 9);
+      else if (from === 'K') c = val - 273.15;
+
+      if (to === 'F') return (c * 9/5) + 32;
+      if (to === 'K') return c + 273.15;
+      return c;
+    }
+
+    function swapUnits() {
+      var fromSel = document.getElementById('fromUnit');
+      var toSel = document.getElementById('toUnit');
+      var temp = fromSel.value;
+      fromSel.value = toSel.value;
+      toSel.value = temp;
+      convert();
+    }
+
+    function formatNumber(num) {
+      if (Math.abs(num) >= 1e9 || (Math.abs(num) < 0.0001 && num !== 0)) {
+        return num.toExponential(4);
+      }
+      return parseFloat(num.toFixed(6)).toString();
+    }
+
+    function copyValue(val) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(val).then(() => {
+          alert(`📋 Copied "${val}" to clipboard!`);
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      populateSelects();
+      convert();
+    });
+  </script>
+</body>
+</html>

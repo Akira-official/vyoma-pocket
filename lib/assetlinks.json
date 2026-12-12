@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.vyomagroup.pocket.invoicely",
+      "sha256_cert_fingerprints": ["03:08:85:79:F6:63:E1:3B:22:BD:31:2B:F9:4E:1C:8F:CF:AB:A5:3B:E6:C0:A1:88:A2:A4:6E:40:1C:FD:07:C9"]
+    }
+  }
+]

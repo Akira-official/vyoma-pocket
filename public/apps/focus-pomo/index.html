@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>FocusPomo — Tactical Pomodoro & Binaural Ambient Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F141C;
+      --card: #171E28;
+      --card-hover: #1E2734;
+      --ink: #F3F4F6;
+      --ink-soft: #9CA3AF;
+      --ink-muted: #6B7280;
+      --border: #263140;
+      --orange: #FF5B00;
+      --orange-soft: rgba(255,91,0,0.15);
+      --green: #10B981;
+      --blue: #3B82F6;
+      --purple: #8B5CF6;
+      --radius: 20px;
+      --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container { max-width: 760px; width: 100%; margin: 0 auto; }
+    
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      width: 100%;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #EC4899, #8B5CF6);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-family: 'Outfit', sans-serif; font-size: 22px;
+      box-shadow: 0 4px 16px rgba(139,92,246,0.3);
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+    .btn-back { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; }
+    .btn-back:hover { background: rgba(255,255,255,0.06); color: var(--ink); }
+
+    /* Timer Main Stage */
+    .timer-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 40px 28px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.4); margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .timer-card__glow {
+      position: absolute; top: -50%; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,91,0,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .mode-pills { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+    .mode-pill {
+      padding: 8px 18px; border-radius: 9999px; font-size: 13px; font-weight: 700;
+      background: rgba(255,255,255,0.05); border: 1px solid transparent; color: var(--ink-soft); cursor: pointer; transition: all 180ms ease;
+    }
+    .mode-pill.is-active { background: var(--orange); color: #fff; box-shadow: 0 4px 14px rgba(255,91,0,0.4); }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace; font-size: clamp(68px, 16vw, 110px);
+      font-weight: 800; line-height: 1; margin-bottom: 20px; letter-spacing: -0.04em; color: #fff;
+    }
+
+    /* Task Input */
+    .task-input-wrap { margin-bottom: 28px; max-width: 440px; margin-left: auto; margin-right: auto; }
+    .task-input {
+      width: 100%; background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 9999px;
+      padding: 10px 20px; color: #fff; font-size: 14px; font-family: inherit; text-align: center; outline: none;
+      transition: border-color 150ms;
+    }
+    .task-input:focus { border-color: var(--orange); }
+
+    .timer-ctas { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 28px; border-radius: 9999px; font-weight: 700; font-size: 15px;
+      cursor: pointer; border: none; transition: all 180ms ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-main { background: #fff; color: #0F141C; font-weight: 800; font-size: 16px; box-shadow: 0 4px 16px rgba(255,255,255,0.2); }
+    .btn-main:hover { transform: scale(1.03); background: #E5E7EB; }
+    .btn-sub { background: rgba(255,255,255,0.08); color: var(--ink); border: 1px solid var(--border); }
+    .btn-sub:hover { background: rgba(255,255,255,0.15); }
+
+    /* Ambient Audio Studio Card */
+    .ambient-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); margin-bottom: 24px;
+    }
+    .ambient-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+    .sound-card {
+      padding: 16px; border-radius: 12px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); text-align: center; transition: all 180ms;
+    }
+    .sound-card.is-active { background: rgba(59,130,246,0.12); border-color: var(--blue); }
+    .sound-toggle-btn {
+      background: none; border: none; color: inherit; cursor: pointer; width: 100%;
+    }
+    .sound-icon { font-size: 26px; margin-bottom: 6px; }
+    .sound-name { font-size: 13px; font-weight: 700; color: #fff; }
+    .sound-vol {
+      width: 100%; margin-top: 10px; accent-color: var(--blue);
+    }
+
+    /* History & Stats Row */
+    .stats-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; text-align: center;
+    }
+    .stat-num { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 900; color: #fff; }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a href="/store" class="btn-back">← Back to Store</a>
+        <div class="brand">
+          <div class="brand-icon">⏱</div>
+          <div>
+            <div class="brand-title">FocusPomo</div>
+            <div class="brand-sub">Tactical Pomodoro & Ambient Sound Studio</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span style="font-size:12px; font-weight:700; background:rgba(16,185,129,0.15); color:#34D399; padding:5px 14px; border-radius:9999px;" id="streakBadge">🔥 0 Sessions Today</span>
+      </div>
+    </div>
+
+    <!-- Timer Stage -->
+    <div class="timer-card">
+      <div class="timer-card__glow"></div>
+      <div class="mode-pills">
+        <button class="mode-pill is-active" onclick="setMode('focus', 25)">Focus (25m)</button>
+        <button class="mode-pill" onclick="setMode('deep', 50)">Deep Sprint (50m)</button>
+        <button class="mode-pill" onclick="setMode('short', 5)">Short Rest (5m)</button>
+        <button class="mode-pill" onclick="setMode('long', 15)">Long Rest (15m)</button>
+      </div>
+
+      <div class="timer-display" id="timeDisplay">25:00</div>
+
+      <div class="task-input-wrap">
+        <input type="text" class="task-input" id="taskInput" placeholder="What are you focusing on?" oninput="saveCurrentTask(this.value)">
+      </div>
+
+      <div class="timer-ctas">
+        <button class="btn btn-main" id="btnToggle" onclick="toggleTimer()">▶ Start Focus</button>
+        <button class="btn btn-sub" onclick="resetTimer()">↺ Reset</button>
+        <button class="btn btn-sub" onclick="skipTimer()">⏭ Skip</button>
+      </div>
+    </div>
+
+    <!-- Ambient Sound Generator -->
+    <div class="ambient-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 style="font-family:'Outfit',sans-serif; font-size:17px; font-weight:800;">🎧 Binaural Ambient Generator</h3>
+          <span style="font-size:12px; color:var(--ink-muted);">100% Offline Synthesized Audio (Web Audio API)</span>
+        </div>
+        <button class="btn btn-sub" style="padding:6px 14px; font-size:12px;" onclick="stopAllSounds()">Mute All</button>
+      </div>
+
+      <div class="ambient-grid">
+        <div class="sound-card" id="card-rain">
+          <button type="button" class="sound-toggle-btn" onclick="toggleSound('rain')">
+            <div class="sound-icon">🌧️</div>
+            <div class="sound-name">Rainfall</div>
+          </button>
+          <input type="range" class="sound-vol" min="0" max="100" value="70" oninput="setVolume('rain', this.value)">
+        </div>
+
+        <div class="sound-card" id="card-waves">
+          <button type="button" class="sound-toggle-btn" onclick="toggleSound('waves')">
+            <div class="sound-icon">🌊</div>
+            <div class="sound-name">Ocean Waves</div>
+          </button>
+          <input type="range" class="sound-vol" min="0" max="100" value="70" oninput="setVolume('waves', this.value)">
+        </div>
+
+        <div class="sound-card" id="card-white">
+          <button type="button" class="sound-toggle-btn" onclick="toggleSound('white')">
+            <div class="sound-icon">📻</div>
+            <div class="sound-name">White Noise</div>
+          </button>
+          <input type="range" class="sound-vol" min="0" max="100" value="50" oninput="setVolume('white', this.value)">
+        </div>
+
+        <div class="sound-card" id="card-alpha">
+          <button type="button" class="sound-toggle-btn" onclick="toggleSound('alpha')">
+            <div class="sound-icon">🧠</div>
+            <div class="sound-name">Alpha Waves</div>
+          </button>
+          <input type="range" class="sound-vol" min="0" max="100" value="60" oninput="setVolume('alpha', this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Matrix -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="statTodayCount">0</div>
+        <div class="stat-label">Focus Sessions Completed Today</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statTotalMinutes">0m</div>
+        <div class="stat-label">Total Deep Focus Time</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var currentMode = 'focus';
+    var durationMinutes = 25;
+    var timeLeft = 25 * 60;
+    var timerRunning = false;
+    var timerInterval = null;
+
+    // Web Audio Synthesizer Engine
+    var audioCtx = null;
+    var activeNodes = {};
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleTimer() {
+      initAudio();
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById("btnToggle").textContent = "▶ Resume";
+      } else {
+        timerRunning = true;
+        document.getElementById("btnToggle").textContent = "⏸ Pause";
+        timerInterval = setInterval(function() {
+          if (timeLeft > 0) {
+            timeLeft--;
+            renderTime();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            playChime();
+            if (currentMode === 'focus' || currentMode === 'deep') {
+              recordSessionComplete();
+              setMode('short', 5);
+            } else {
+              setMode('focus', 25);
+            }
+            alert("⏰ Focus Session Complete!");
+          }
+        }, 1000);
+      }
+    }
+
+    function setMode(mode, mins) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      currentMode = mode;
+      durationMinutes = mins;
+      timeLeft = mins * 60;
+
+      document.querySelectorAll(".mode-pill").forEach(btn => {
+        btn.classList.toggle("is-active", btn.innerText.toLowerCase().includes(mode));
+      });
+
+      document.getElementById("btnToggle").textContent = "▶ Start " + (mode.includes('rest') ? 'Break' : 'Focus');
+      renderTime();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timeLeft = durationMinutes * 60;
+      document.getElementById("btnToggle").textContent = "▶ Start";
+      renderTime();
+    }
+
+    function skipTimer() {
+      if (currentMode === 'focus' || currentMode === 'deep') setMode('short', 5);
+      else setMode('focus', 25);
+    }
+
+    function renderTime() {
+      var mins = Math.floor(timeLeft / 60);
+      var secs = timeLeft % 60;
+      var str = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+      document.getElementById("timeDisplay").textContent = str;
+      document.title = str + " — FocusPomo";
+    }
+
+    function playChime() {
+      try {
+        initAudio();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.3); // A5
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.2);
+      } catch(e) {}
+    }
+
+    function toggleSound(type) {
+      initAudio();
+      var card = document.getElementById("card-" + type);
+
+      if (activeNodes[type]) {
+        activeNodes[type].gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        setTimeout(() => {
+          if (activeNodes[type]) {
+            activeNodes[type].source.stop();
+            delete activeNodes[type];
+          }
+        }, 300);
+        card.classList.remove("is-active");
+      } else {
+        var bufferSize = audioCtx.sampleRate * 2;
+        var buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        var output = buffer.getChannelData(0);
+        for (var i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+
+        var noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = buffer;
+        noiseSource.loop = true;
+
+        var filter = audioCtx.createBiquadFilter();
+        if (type === 'rain') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 1200;
+        } else if (type === 'waves') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 350;
+        } else if (type === 'alpha') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 220;
+        } else {
+          filter.type = 'allpass';
+        }
+
+        var gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.4);
+
+        noiseSource.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noiseSource.start();
+
+        activeNodes[type] = { source: noiseSource, gain: gain };
+        card.classList.add("is-active");
+      }
+    }
+
+    function setVolume(type, val) {
+      if (activeNodes[type]) {
+        var gainVal = (parseInt(val, 10) / 100) * 0.15;
+        activeNodes[type].gain.gain.setValueAtTime(Math.max(0.001, gainVal), audioCtx.currentTime);
+      }
+    }
+
+    function stopAllSounds() {
+      Object.keys(activeNodes).forEach(type => {
+        toggleSound(type);
+      });
+    }
+
+    function recordSessionComplete() {
+      var today = new Date().toISOString().split('T')[0];
+      var history = JSON.parse(localStorage.getItem('focuspomo_history') || '{}');
+      history[today] = (history[today] || 0) + 1;
+      localStorage.setItem('focuspomo_history', JSON.stringify(history));
+      loadStats();
+    }
+
+    function loadStats() {
+      var today = new Date().toISOString().split('T')[0];
+      var history = JSON.parse(localStorage.getItem('focuspomo_history') || '{}');
+      var todayCount = history[today] || 0;
+      var totalSessions = Object.values(history).reduce((a, b) => a + b, 0);
+
+      document.getElementById("streakBadge").textContent = "🔥 " + todayCount + " Sessions Today";
+      document.getElementById("statTodayCount").textContent = todayCount;
+      document.getElementById("statTotalMinutes").textContent = (totalSessions * 25) + "m";
+    }
+
+    function saveCurrentTask(val) {
+      localStorage.setItem('focuspomo_task', val);
+    }
+
+    window.addEventListener("DOMContentLoaded", function() {
+      renderTime();
+      loadStats();
+      var task = localStorage.getItem('focuspomo_task');
+      if (task) document.getElementById('taskInput').value = task;
+    });
+  </script>
+</body>
+</html>
